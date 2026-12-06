@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPIT-405 Lab 6 | Likes, Dislikes and Comments</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f0f4f8;color:#182d43;font:16px/1.5 system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)} section{background:#fff;padding:1.1rem;border:1px solid #b3c2d2;border-radius:12px;margin-block:1rem}
+button,input,select{font:inherit;padding:.45rem .65rem;margin:.2rem;max-width:100%}
+button:not(:disabled){cursor:pointer} .table-wrap{overflow-x:auto} table{border-collapse:collapse;width:100%} td,th{padding:.55rem;text-align:left;border-bottom:1px solid #92a4b5} li{white-space:pre-wrap;overflow-wrap:anywhere} label{display:block} input{width:24rem}
+</style>
+<main>
+<p>CPIT-405 · Lab 6</p>
+<h1>Likes, Dislikes and Comments</h1>
+<section><h2>Cast your vote</h2>
+<button id="like" type="button">Like <span id="likes">0</span></button>
+<button id="dislike" type="button">Dislike <span id="dislikes">0</span></button>
+<p>One vote and one comment per browser until reset.</p></section>
+<section><h2>Comments</h2>
+<form id="form"><label for="comment">Your comment</label><input id="comment" required maxlength="200"><button id="send">Post comment</button></form>
+<ul id="comments"></ul></section>
+<button id="reset" type="button">Reset vote and comment</button>
+<p id="notice" role="status"></p>
+</main>
+<script>
+'use strict';
+const pick = id => document.getElementById(id);
+const voteKey = 'cpit405_lab6_vote';
+const commentKey = 'cpit405_lab6_comment';
+function readCookie(name) {
+  const entry = document.cookie.split('; ').find(part => part.startsWith(name + '='));
+  try { return entry ? decodeURIComponent(entry.slice(name.length + 1)) : ''; }
+  catch { return ''; }
+}
+function writeCookie(name, value, seconds = 2592000) {
+  document.cookie = name + '=' + encodeURIComponent(value) + '; Max-Age=' + seconds + '; SameSite=Lax';
+}
+function save(name, value, success) {
+  writeCookie(name, value);
+  pick('notice').textContent = readCookie(name) === value ? success :
+    'Cookies are unavailable. Open this page over HTTP or HTTPS and allow cookies.';
+}
+function render() {
+  const vote = readCookie(voteKey);
+  const comment = readCookie(commentKey);
+  pick('likes').textContent = vote === 'like' ? '1' : '0';
+  pick('dislikes').textContent = vote === 'dislike' ? '1' : '0';
+  pick('like').disabled = pick('dislike').disabled = Boolean(vote);
+  pick('comment').disabled = pick('send').disabled = Boolean(comment);
+  pick('comments').replaceChildren();
+  if (comment) {
+    const item = document.createElement('li');
+    item.textContent = comment;
+    pick('comments').append(item);
+  }
+}
+for (const choice of ['like','dislike']) {
+  pick(choice).addEventListener('click', () => {
+    if (!readCookie(voteKey)) save(voteKey, choice, 'Vote saved.');
+    render();
+  });
+}
+pick('form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (readCookie(commentKey)) return;
+  const input = pick('comment');
+  const value = input.value.trim();
+  if (!value) {
+    pick('notice').textContent = 'Enter a comment before posting.';
+    return;
+  }
+  save(commentKey, value, 'Comment saved.');
+  if (readCookie(commentKey)) input.value = '';
+  render();
+});
+pick('reset').addEventListener('click', () => {
+  writeCookie(voteKey, '', 0);
+  writeCookie(commentKey, '', 0);
+  pick('form').reset();
+  pick('notice').textContent = 'Vote and comment cleared.';
+  render();
+});
+render();
+</script>
+</html>

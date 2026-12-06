@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPIT-405 Lab 3 | CSS Selectors and Properties</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f0f4f8;color:#182d43;font:16px/1.5 system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)} section{background:#fff;padding:1.1rem;border:1px solid #b3c2d2;border-radius:12px;margin-block:1rem}
+button,input,select{font:inherit;padding:.45rem .65rem;margin:.2rem;max-width:100%}
+button:not(:disabled){cursor:pointer} .table-wrap{overflow-x:auto} table{border-collapse:collapse;width:100%} td,th{padding:.55rem;text-align:left;border-bottom:1px solid #92a4b5} .image-preview img{display:block;width:230px;max-width:100%;height:auto;border:30px solid;border-color:skyblue lightpink lightgreen #ffefd5;outline:3px solid white;background:white}
+.image-preview{background:#e3e3e3;padding:1.2rem;display:grid;place-items:center}
+.demo{background:#262731;color:white;padding:1rem;border-radius:8px}
+p > span{color:red}
+#header span{color:pink}
+span{color:green}
+#header *:last-child{color:orange}
+#header span:first-child:hover{color:blue}
+</style>
+<main>
+<p>CPIT-405 · Lab 3</p>
+<h1>CSS Selectors and Properties</h1>
+<section><h2>Framed KAU logo</h2>
+<div class="image-preview"><img src="https://cpit405.gitlab.io/images/KAU_logo.png" alt="King Abdulaziz University logo"></div></section>
+<section><h2>Selector results</h2>
+<div class="demo">
+<div id="header"><span class="myclass1">Every</span><span class="myclass2">one can</span> <span class="myclass3">success.</span></div>
+<p>One machine can do the work of fifty ordinary men. <span class="myclass4">No machine can do the work of one extraordinary man.</span></p>
+</div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Selector</th><th scope="col">Color</th><th scope="col">Color on hover</th></tr></thead>
+<tbody><tr><th scope="row">span.myclass1</th><td>Pink</td><td>Blue</td></tr>
+<tr><th scope="row">span.myclass2</th><td>Pink</td><td>Pink</td></tr>
+<tr><th scope="row">span.myclass3</th><td>Orange</td><td>Orange</td></tr>
+<tr><th scope="row">span.myclass4</th><td>Red</td><td>Red</td></tr></tbody></table></div>
+<p>The ID rules take precedence inside the header. Outside it, the paragraph child selector overrides the generic span rule.</p></section>
+</main>
+
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPIT-405 Lab 5 | NBA Player Stats Dashboard</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f0f4f8;color:#182d43;font:16px/1.5 system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)} section{background:#fff;padding:1.1rem;border:1px solid #b3c2d2;border-radius:12px;margin-block:1rem}
+button,input,select{font:inherit;padding:.45rem .65rem;margin:.2rem;max-width:100%}
+button:not(:disabled){cursor:pointer} .table-wrap{overflow-x:auto} table{border-collapse:collapse;width:100%} td,th{padding:.55rem;text-align:left;border-bottom:1px solid #92a4b5} body.dark{background:#121d2c;color:#e4edf7}.dark section{background:#1e2a3a}.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.5rem}.controls label{display:grid}tr.highlight{outline:2px solid #527eb4;outline-offset:-2px}meter{display:block;width:5rem}
+</style>
+<main>
+<p>CPIT-405 · Lab 5</p>
+<h1>NBA Player Stats Dashboard</h1>
+<section><div class="controls"><label>Player name<input id="search" type="search"></label><label>Team<select id="team"><option value="">All teams</option></select></label><button id="theme" type="button" aria-pressed="false">Dark mode</button></div>
+<p id="count" role="status"></p>
+<div class="table-wrap"><table><thead><tr><th>Player</th><th>Team</th><th>Points</th><th>Rebounds</th><th>Assists</th><th>Blocks</th><th>Turnovers</th></tr></thead><tbody id="players"></tbody></table></div>
+<p><a href="https://github.com/cpit405/lab-05">Course starter dataset</a></p></section>
+</main>
+<script>
+'use strict';
+const rows = [["Joel Embiid","Philadelphia 76ers (PHI)",33,10.8,5.7,1.5,4.2],["Jalen Brunson","New York Knicks (NYK)",32.4,3.3,7.5,0.2,2.7],["Shai Gilgeous-Alexander","Oklahoma City Thunder (OKC)",30.2,7.2,6.4,1.7,2.2],["Tyrese Maxey","Philadelphia 76ers (PHI)",29.8,5.2,6.8,0.3,2.2],["Donovan Mitchell","Cleveland Cavaliers (CAVS)",29.6,5.4,4.7,0.3,2.8],["Luka Dončić","Dallas Mavericks (DAL)",28.9,9.5,8.1,0.4,4.1],["Nikola Jokić","Denver Nuggets (DEN)",28.7,13.4,8.7,0.7,3.3],["Anthony Davis","Los Angeles Lakers (LAL)",27.8,15.6,4,1.6,2.2],["LeBron James","Los Angeles Lakers (LAL)",27.8,6.8,8.8,1,3.8],["Anthony Edwards","Minnesota Timberwolves (MIN)",27.6,7,6.5,0.6,3.3],["Devin Booker","Phoenix Suns (PHX)",27.5,3.3,6,0.3,2.8],["Paolo Banchero","Orlando Magic (ORL)",27,8.6,4,0.6,4.6],["Kevin Durant","Phoenix Suns (PHX)",26.8,6.5,3.3,1.5,2.5],["Jayson Tatum","Boston Celtics (BOS)",25,9.7,6.3,0.7,2.6],["Khris Middleton","Milwaukee Bucks (MIL)",24.7,9.2,4.7,0.2,2.3],["Jaylen Brown","Boston Celtics (BOS)",23.9,5.9,3.3,0.6,2.7],["Bam Adebayo","Miami Heat (MIA)",22.6,9.4,3.8,0,1.6],["Kyrie Irving","Dallas Mavericks (DAL)",22.1,3.7,5.1,0.3,2.3],["Pascal Siakam","Indiana Pacers (IND)",21.6,7.5,3.8,0.4,1.1],["James Harden","Los Angeles Clippers (LAC)",21.2,4.5,8,1,2.3],["Jamal Murray","Denver Nuggets (DEN)",20.6,4.3,5.6,0.5,2.6],["Paul George","Los Angeles Clippers (LAC)",19.5,6.8,4.8,0.5,2.3],["Karl-Anthony Towns","Minnesota Timberwolves (MIN)",19.1,9,2.6,0.2,1.7],["Franz Wagner","Orlando Magic (ORL)",18.9,6.9,4.4,1.3,1.3],["Jalen Williams","Oklahoma City Thunder (OKC)",18.7,6.8,5.4,0.5,1.9],["Tyrese Haliburton","Indiana Pacers (IND)",18.7,4.8,8.2,0.7,2.1],["Donte DiVincenzo","New York Knicks (NYK)",17.8,4,2.6,0.9,1.2],["CJ McCollum","New Orleans Pelicans (NOP)",17.8,4.8,4.8,0.8,4],["Brook Lopez","Milwaukee Bucks (MIL)",17.7,4.3,1.8,1.3,1.5],["Myles Turner","Indiana Pacers (IND)",17,6.6,2.1,1.5,1.9],["Austin Reaves","Los Angeles Lakers (LAL)",16.8,3.8,3.6,0.6,0.8],["Tyler Herro","Miami Heat (MIA)",16.8,3.6,5.4,0,2.8],["Derrick White","Boston Celtics (BOS)",16.7,4.3,4.1,1.2,0.8],["Bobby Portis","Milwaukee Bucks (MIL)",16.5,11.3,1,0.2,1.5],["Bradley Beal","Phoenix Suns (PHX)",16.5,2.8,4.5,0.3,3.3],["Ivica Zubac","Los Angeles Clippers (LAC)",16.2,9.3,1,0.5,1.3],["Evan Mobley","Cleveland Cavaliers (CAVS)",16,9.3,2.3,2.2,1.8],["Michael Porter Jr.","Denver Nuggets (DEN)",15.8,6.8,1.1,0.8,1.5],["Darius Garland","Cleveland Cavaliers (CAVS)",15.7,3.6,5.8,0.2,2.3],["Chet Holmgren","Oklahoma City Thunder (OKC)",15.6,7.2,2.1,2.5,1.9],["Andrew Nembhard","Indiana Pacers (IND)",14.9,3.3,5.5,0.2,1.4],["Jalen Suggs","Orlando Magic (ORL)",14.7,5.1,3.3,0.4,2.9],["Josh Hart","New York Knicks (NYK)",14.5,11.5,4.5,0.8,2.6],["Jonas Valančiūnas","New Orleans Pelicans (NOP)",14.5,11,1.3,0,2.5],["Aaron Gordon","Denver Nuggets (DEN)",14.3,7.3,4.4,0.6,1.5],["Brandon Ingram","New Orleans Pelicans (NOP)",14.3,4.5,3.3,1.3,2.3],["D'Angelo Russell","Los Angeles Lakers (LAL)",14.2,2.8,4.2,0.2,1.8],["Kelly Oubre Jr.","Philadelphia 76ers (PHI)",13.2,4,1.7,1.2,1.3],["Jrue Holiday","Boston Celtics (BOS)",13.2,6.1,4.4,0.6,1.5]];
+const players = rows.map(([name, team, points, rebounds, assists, blocks, turnovers]) =>
+  ({ name, team, points, rebounds, assists, blocks, turnovers }));
+const search = document.querySelector('#search');
+const team = document.querySelector('#team');
+const theme = document.querySelector('#theme');
+const body = document.querySelector('#players');
+const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+for (const name of [...new Set(players.map(player => player.team))].sort()) {
+  team.add(new Option(name, name));
+}
+function render() {
+  const query = normalize(search.value.trim());
+  const matches = players.filter(player => normalize(player.name).includes(query) &&
+    (!team.value || player.team === team.value));
+  body.replaceChildren();
+  for (const player of matches) {
+    const row = body.insertRow();
+    for (const key of ['name', 'team', 'points', 'rebounds', 'assists', 'blocks', 'turnovers']) {
+      const cell = row.insertCell();
+      cell.textContent = player[key];
+      if (key === 'points') {
+        const bar = document.createElement('meter');
+        bar.max = 40;
+        bar.value = player.points;
+        bar.setAttribute('aria-label', player.points + ' points out of 40');
+        cell.append(bar);
+      }
+    }
+  }
+  document.querySelector('#count').textContent = matches.length ? matches.length + ' players' : 'No matching players.';
+}
+search.addEventListener('input', render);
+team.addEventListener('change', render);
+theme.addEventListener('click', () => {
+  theme.setAttribute('aria-pressed', document.body.classList.toggle('dark'));
+});
+body.addEventListener('mouseover', event => event.target.closest('tr')?.classList.add('highlight'));
+body.addEventListener('mouseout', event => {
+  const row = event.target.closest('tr');
+  if (row && !row.contains(event.relatedTarget)) row.classList.remove('highlight');
+});
+render();
+</script>
+</html>
