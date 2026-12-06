@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 7 | Unsplash photo search</title>
+<style>body{font:16px/1.6 system-ui;background:#eef4f8;color:#183149;margin:auto;padding:1.5rem;max-width:65rem}input,select,button{font:inherit;padding:.5rem;margin:.25rem}label{display:inline-block}a{color:#075286}img{max-width:100%;height:auto}ul{padding-left:1.5rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}.grid article,.grid figure{background:white;margin:0;padding:1rem;border-radius:.5rem}.grid img{width:100%;aspect-ratio:4/3;object-fit:cover}nav a{margin-right:1rem}output{display:block;overflow-wrap:anywhere}</style>
+<h1>Unsplash Photo Search</h1>
+<form id="search"><label>Unsplash access key <input id="key" type="password" autocomplete="off" required></label>
+<label>Search <input id="query" type="search" required></label>
+<label>Request method <select id="method"><option value="xhr">XMLHttpRequest</option><option value="promise">Fetch with promises</option><option value="async">Fetch with async/await</option></select></label><button>Search</button></form>
+<p id="status" role="status"></p><section id="results" class="grid" aria-label="Photos"></section>
+<script src="app.js" defer></script></html>
